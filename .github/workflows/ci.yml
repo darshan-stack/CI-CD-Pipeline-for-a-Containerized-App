@@ -161,6 +161,7 @@ jobs:
           kubectl apply -k k8s/observability
           kubectl -n containerflow rollout status deployment/prometheus --timeout=180s
           bash scripts/observability-smoke-test.sh
+          bash scripts/grafana-alerting-smoke-test.sh
 
       - name: Simulate failed release and verify rollback
         run: |
@@ -173,6 +174,7 @@ jobs:
           kubectl -n containerflow rollout status deployment/containerflow-api --timeout=180s
           bash scripts/smoke-test.sh
           bash scripts/observability-smoke-test.sh
+          bash scripts/grafana-alerting-smoke-test.sh
 
   image-delivery:
     name: Build, scan, generate SBOM, and publish

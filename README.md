@@ -25,7 +25,7 @@ This repository is developed in small, testable milestones. A phase is not consi
 3. **Image delivery:** vulnerability scanning, SPDX SBOM, and immutable registry publishing.
 4. **Kubernetes delivery:** Kind cluster, manifests, probes, resource requests/limits, and rolling updates.
 5. **Safe release:** automated deployment verification, failure simulation, and rollback.
-6. **Production hardening:** image signing, provenance, secret management, Grafana dashboards, alerting, and operational runbooks.
+6. **Observability:** Prometheus metrics, Grafana dashboards, and alert rules.\n7. **Production hardening:** image signing, provenance, durable monitoring, secret management, and operational runbooks.
 
 ## Local prerequisites
 
@@ -40,9 +40,10 @@ This repository is developed in small, testable milestones. A phase is not consi
 - **Phase 2:** implementation is present; GHCR publishing still requires registry package authorization to be resolved.
 - **Phase 3:** complete; local Kind deployment, PostgreSQL persistence, 2/2 API replicas, smoke tests, and failed-image rollback were verified.
 - **Phase 4:** release automation is merged; local execution of the new release script remains to be verified.
-- **Phase 5:** Prometheus instrumentation and Kubernetes scraping are implemented in [Phase 5](docs/phase-5-observability.md); CI and local validation are pending.
+- **Phase 5:** Prometheus instrumentation and Kubernetes scraping are merged; CI validation is tracked by the merge-triggered workflow.
+- **Phase 6:** Grafana dashboard and Prometheus alert-rule implementation is in progress; see [Phase 6](docs/phase-6-grafana-alerting.md).
 
-See [Phase 1](docs/phase-1.md), [Phase 2](docs/phase-2-image-delivery.md), [Phase 3](docs/phase-3-kubernetes.md), [Phase 4](docs/phase-4-safe-release.md), and [Phase 5](docs/phase-5-observability.md).
+See [Phase 1](docs/phase-1.md), [Phase 2](docs/phase-2-image-delivery.md), [Phase 3](docs/phase-3-kubernetes.md), [Phase 4](docs/phase-4-safe-release.md), [Phase 5](docs/phase-5-observability.md), and [Phase 6](docs/phase-6-grafana-alerting.md).
 
 ## Container image
 
