@@ -14,7 +14,7 @@ The instrumentation deliberately uses FastAPI route templates instead of raw req
 
 ## Local Kubernetes deployment
 
-The Prometheus resources are isolated in `k8s/observability`. Prometheus uses a static target for the ClusterIP API Service, which balances scrapes across the two replicas. The deployment has resource requests/limits, health probes, a read-only root filesystem, a non-root UID, dropped capabilities, and RuntimeDefault seccomp. A namespace-scoped Role grants read-only Pod discovery so Prometheus can scrape each replica separately; no cluster-wide permissions are required.
+The Prometheus resources are isolated in `k8s/observability`. Prometheus uses Kubernetes Pod discovery, restricted by a namespace-scoped read-only Role, so each API replica is scraped independently. The deployment has resource requests/limits, health probes, a read-only root filesystem, a non-root UID, dropped capabilities, and RuntimeDefault seccomp. A namespace-scoped Role grants read-only Pod discovery so Prometheus can scrape each replica separately; no cluster-wide permissions are required.
 
 Apply and verify:
 
