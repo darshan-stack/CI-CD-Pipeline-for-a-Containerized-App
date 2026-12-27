@@ -18,27 +18,29 @@ This repository is developed in small, testable milestones. A phase is not consi
 - Make deployment health and rollback observable.
 - Start locally with Docker Compose and Kind; cloud infrastructure is optional and must be cost-controlled.
 
-## Planned milestones
+## Delivery milestones
 
 1. **Application foundation:** FastAPI service, health/readiness endpoints, tests, Dockerfile, and local Compose environment.
-2. **Continuous integration:** pull-request checks, test reports, and branch protection guidance.
-3. **Image delivery:** multi-stage image build, vulnerability scanning, SBOM, and immutable registry publishing.
+2. **CI validation:** lint, unit tests, Compose integration, and Kubernetes manifest schema validation.
+3. **Image delivery:** vulnerability scanning, SPDX SBOM, and immutable registry publishing.
 4. **Kubernetes delivery:** Kind cluster, manifests, probes, resource requests/limits, and rolling updates.
-5. **Safe release:** deployment verification, failure simulation, and rollback.
-6. **Hardening:** least privilege, secret handling, documentation, troubleshooting runbooks, and reproducibility checks.
+5. **Safe release:** automated deployment verification, failure simulation, and rollback.
+6. **Production hardening:** image signing, provenance, secret management, observability, and operational runbooks.
 
 ## Local prerequisites
 
 - Git
 - Docker Engine or Docker Desktop with Compose v2
 - Python 3.12+ for running tests outside containers
+- kubectl and Kind for local Kubernetes acceptance tests
 
 ## Current status
 
-- **Phase 1 complete:** FastAPI application, PostgreSQL readiness, tests, hardened multi-stage image, Compose integration, and passing CI.
-- **Phase 2 in progress:** image vulnerability gate, SPDX SBOM artifact, and commit-SHA image publishing to GHCR.
+- **Phase 1:** complete; application, tests, hardened image, Compose integration, and CI passed.
+- **Phase 2:** implementation is present; GHCR publishing still requires registry package authorization to be resolved.
+- **Phase 3:** Kubernetes manifests and local deployment scripts are in draft PR #3; CI schema validation has been added, while local Kind acceptance remains pending.
 
-See [Phase 1](docs/phase-1.md) and [Phase 2](docs/phase-2-image-delivery.md) for implementation details and acceptance criteria.
+See [Phase 1](docs/phase-1.md), [Phase 2](docs/phase-2-image-delivery.md), and [Phase 3](docs/phase-3-kubernetes.md).
 
 ## Container image
 
@@ -48,4 +50,4 @@ On a successful push to `main`, CI publishes:
 ghcr.io/darshan-stack/containerflow-api:sha-<full-commit-sha>
 ```
 
-Pull requests build, generate an SBOM, and scan the image but do not publish it. Images are published only after the tests, Compose integration checks, and vulnerability scan pass. No mutable `latest` tag is used.
+Pull requests build, generate an SBOM, and scan the image but do not publish it. Images are published only after unit tests, Compose integration, Kubernetes manifest validation, and the vulnerability scan pass. No mutable `latest` tag is used.
