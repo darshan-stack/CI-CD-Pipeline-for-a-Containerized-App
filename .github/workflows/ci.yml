@@ -145,9 +145,13 @@ jobs:
 
       - name: Verify runtime security settings
         run: |
-          POD="$(kubectl -n containerflow get pods -l app=containerflow-api -o jsonpath='{.items[0].metadata.name}')"
+          PODS_JSON="$(kubectl -n containerflow get pods -l app=containerflow-api -o json)"
+          READY_COUNT="$(printf '%s' "$PODS_JSON" | python -c 'import json,sys; p=json.load(sys.stdin)["items"]; print(sum(1 for x in p if any(c.get("ready", False) for c in x.get("status", {}).get("containerStatuses", []))))')"
+          test "$READY_COUNT" = "2"
+          POD="$(printf '%s' "$PODS_JSON" | python -c 'import json,sys; p=json.load(sys.stdin)["items"]; r=[x for x in p if any(c.get("ready", False) for c in x.get("status", {}).get("containerStatuses", []))]; print(r[0]["metadata"]["name"] if r else "")')"
+          test -n "$POD"
           test "$(kubectl -n containerflow exec "$POD" -- id -u)" = "10001"
-          test "$(kubectl -n containerflow get pod "$POD" -o jsonpath='{.spec.containers[0].securityContext.readOnlyRootFilesystem}')" = "true"
+          test "$(kubectl -n containerflow get deployment containerflow-api -o jsonpath='{.spec.template.spec.containers[0].securityContext.readOnlyRootFilesystem}')" = "true"
 
       - name: Run service smoke tests
         run: bash scripts/smoke-test.sh
