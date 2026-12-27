@@ -242,31 +242,10 @@ jobs:
       - name: Publish commit-addressed image to GHCR
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
-          set -o pipefail
-          docker push "$IMAGE_NAME:$IMAGE_TAG" | tee /tmp/containerflow-image-push.log
-          DIGEST="$(docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE_NAME:$IMAGE_TAG" | sed 's/.*@//')"
-          if ! printf '%s' "$DIGEST" | grep -Eq '^sha256:[a-f0-9]{64}
-            echo "Could not resolve the published image digest." >&2
-            exit 1
-          fi
-          echo "IMAGE_DIGEST=$DIGEST" >> "$GITHUB_ENV"
-
-      - name: Install Cosign
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: sigstore/cosign-installer@v3.8.2
-
-      - name: Sign immutable image digest with GitHub OIDC
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: cosign sign --yes "$IMAGE_NAME@$IMAGE_DIGEST"
-
-      - name: Generate SLSA build provenance attestation
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: actions/attest-build-provenance@v2.3.0
-        with:
-          subject-name: ${{ env.IMAGE_NAME }}
-          subject-digest: ${{ env.IMAGE_DIGEST }}
-          push-to-registry: true
-; then
+          set -euo pipefail
+          docker push "$IMAGE_NAME:$IMAGE_TAG"
+          DIGEST="$(docker image inspect "$IMAGE_NAME:$IMAGE_TAG" --format '{{index .RepoDigests 0}}' | sed 's/.*@//')"
+          if ! printf '%s' "$DIGEST" | grep -Eq '^sha256:[a-f0-9]{64}$'; then
             echo "Could not resolve the published image digest." >&2
             exit 1
           fi
