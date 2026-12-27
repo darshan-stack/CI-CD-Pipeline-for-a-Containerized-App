@@ -17,6 +17,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
+ARG VCS_REF=unknown
+LABEL org.opencontainers.image.title="ContainerFlow API" \
+      org.opencontainers.image.description="FastAPI service for the ContainerFlow CI/CD project" \
+      org.opencontainers.image.source="https://github.com/darshan-stack/CI-CD-Pipeline-for-a-Containerized-App" \
+      org.opencontainers.image.revision="$VCS_REF"
+
 RUN groupadd --system --gid 10001 app \
     && useradd --system --uid 10001 --gid app --no-create-home app
 

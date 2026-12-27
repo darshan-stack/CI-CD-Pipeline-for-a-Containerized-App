@@ -33,6 +33,19 @@ This repository is developed in small, testable milestones. A phase is not consi
 - Docker Engine or Docker Desktop with Compose v2
 - Python 3.12+ for running tests outside containers
 
-## Status
+## Current status
 
-The repository starts as a clean project. Each milestone will add implementation and documented acceptance checks.
+- **Phase 1 complete:** FastAPI application, PostgreSQL readiness, tests, hardened multi-stage image, Compose integration, and passing CI.
+- **Phase 2 in progress:** image vulnerability gate, SPDX SBOM artifact, and commit-SHA image publishing to GHCR.
+
+See [Phase 1](docs/phase-1.md) and [Phase 2](docs/phase-2-image-delivery.md) for implementation details and acceptance criteria.
+
+## Container image
+
+On a successful push to `main`, CI publishes:
+
+```text
+ghcr.io/darshan-stack/containerflow-api:sha-<full-commit-sha>
+```
+
+Pull requests build, generate an SBOM, and scan the image but do not publish it. Images are published only after the tests, Compose integration checks, and vulnerability scan pass. No mutable `latest` tag is used.
