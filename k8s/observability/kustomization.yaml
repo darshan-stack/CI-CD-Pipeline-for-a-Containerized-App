@@ -3,3 +3,6 @@ kind: Kustomization
 namespace: containerflow
 resources:
   - prometheus.yaml
+  - prometheus-alert-rules.yaml
+  - grafana-provisioning.yaml
+  - grafana.yaml
