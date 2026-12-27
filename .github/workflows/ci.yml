@@ -54,7 +54,9 @@ jobs:
           version: v1.31.4
 
       - name: Render Kustomize resources
-        run: kubectl kustomize k8s/base > /tmp/containerflow-rendered.yaml
+        run: |
+          kubectl kustomize k8s/base > /tmp/containerflow-rendered.yaml
+          kubectl kustomize k8s/observability > /tmp/containerflow-observability-rendered.yaml
 
       - name: Install kubeconform
         run: |
@@ -65,7 +67,9 @@ jobs:
           sudo install -m 0755 /tmp/kubeconform /usr/local/bin/kubeconform
 
       - name: Validate rendered resources against Kubernetes schemas
-        run: kubeconform -strict -summary -kubernetes-version 1.31.0 /tmp/containerflow-rendered.yaml
+        run: |
+          kubeconform -strict -summary -kubernetes-version 1.31.0 /tmp/containerflow-rendered.yaml
+          kubeconform -strict -summary -kubernetes-version 1.31.0 /tmp/containerflow-observability-rendered.yaml
 
   container-integration:
     name: Build and integration test containers
@@ -96,11 +100,12 @@ jobs:
           docker compose logs --no-color
           exit 1
 
-      - name: Verify service endpoints
+      - name: Verify service endpoints and metrics
         run: |
           curl --fail --silent http://localhost:8000/health/live
           curl --fail --silent http://localhost:8000/health/ready
           curl --fail --silent http://localhost:8000/version
+          curl --fail --silent http://localhost:8000/metrics | grep -q '^# HELP containerflow_http_requests_total '
 
       - name: Verify the API runs as non-root
         run: test "$(docker compose exec -T api id -u)" = "10001"
@@ -140,12 +145,22 @@ jobs:
 
       - name: Verify runtime security settings
         run: |
-          POD="$(kubectl -n containerflow get pods -l app=containerflow-api -o jsonpath='{.items[0].metadata.name}')"
+          PODS_JSON="$(kubectl -n containerflow get pods -l app=containerflow-api -o json)"
+          READY_COUNT="$(printf '%s' "$PODS_JSON" | python -c 'import json,sys; p=json.load(sys.stdin)["items"]; print(sum(1 for x in p if any(c.get("ready", False) for c in x.get("status", {}).get("containerStatuses", []))))')"
+          test "$READY_COUNT" = "2"
+          POD="$(printf '%s' "$PODS_JSON" | python -c 'import json,sys; p=json.load(sys.stdin)["items"]; r=[x for x in p if any(c.get("ready", False) for c in x.get("status", {}).get("containerStatuses", []))]; print(r[0]["metadata"]["name"] if r else "")')"
+          test -n "$POD"
           test "$(kubectl -n containerflow exec "$POD" -- id -u)" = "10001"
-          test "$(kubectl -n containerflow get pod "$POD" -o jsonpath='{.spec.containers[0].securityContext.readOnlyRootFilesystem}')" = "true"
+          test "$(kubectl -n containerflow get deployment containerflow-api -o jsonpath='{.spec.template.spec.containers[0].securityContext.readOnlyRootFilesystem}')" = "true"
 
       - name: Run service smoke tests
         run: bash scripts/smoke-test.sh
+
+      - name: Deploy Prometheus and verify API scrape targets
+        run: |
+          kubectl apply -k k8s/observability
+          kubectl -n containerflow rollout status deployment/prometheus --timeout=180s
+          bash scripts/observability-smoke-test.sh
 
       - name: Simulate failed release and verify rollback
         run: |
@@ -157,6 +172,7 @@ jobs:
           kubectl -n containerflow rollout undo deployment/containerflow-api
           kubectl -n containerflow rollout status deployment/containerflow-api --timeout=180s
           bash scripts/smoke-test.sh
+          bash scripts/observability-smoke-test.sh
 
   image-delivery:
     name: Build, scan, generate SBOM, and publish
