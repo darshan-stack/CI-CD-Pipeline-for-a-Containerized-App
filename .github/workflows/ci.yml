@@ -41,6 +41,32 @@ jobs:
       - name: Run unit tests
         run: python -m pytest -q
 
+  manifest-validation:
+    name: Render and validate Kubernetes manifests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up kubectl
+        uses: azure/setup-kubectl@v4
+        with:
+          version: v1.31.4
+
+      - name: Render Kustomize resources
+        run: kubectl kustomize k8s/base > /tmp/containerflow-rendered.yaml
+
+      - name: Install kubeconform
+        run: |
+          curl --fail --silent --show-error --location \
+            https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz \
+            --output /tmp/kubeconform.tar.gz
+          tar -xzf /tmp/kubeconform.tar.gz -C /tmp kubeconform
+          sudo install -m 0755 /tmp/kubeconform /usr/local/bin/kubeconform
+
+      - name: Validate rendered resources against Kubernetes schemas
+        run: kubeconform -strict -summary -kubernetes-version 1.31.0 /tmp/containerflow-rendered.yaml
+
   container-integration:
     name: Build and integration test containers
     needs: test
@@ -83,9 +109,58 @@ jobs:
         if: always()
         run: docker compose down --volumes --remove-orphans
 
+  kind-integration:
+    name: Deploy to Kind and verify rollback
+    needs: [manifest-validation, container-integration]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Create Kind cluster
+        uses: helm/kind-action@v1.12.0
+        with:
+          cluster_name: containerflow
+          node_image: kindest/node:v1.31.4
+
+      - name: Build and load application image
+        run: |
+          IMAGE="containerflow-api:${GITHUB_SHA}"
+          docker build --tag "$IMAGE" .
+          kind load docker-image "$IMAGE" --name containerflow
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+
+      - name: Deploy application and database
+        run: |
+          kubectl apply -k k8s/base
+          kubectl -n containerflow rollout status statefulset/postgres --timeout=180s
+          kubectl -n containerflow set image deployment/containerflow-api api="$IMAGE"
+          kubectl -n containerflow rollout status deployment/containerflow-api --timeout=180s
+          kubectl -n containerflow get pods,services,pvc
+
+      - name: Verify runtime security settings
+        run: |
+          POD="$(kubectl -n containerflow get pods -l app=containerflow-api -o jsonpath='{.items[0].metadata.name}')"
+          test "$(kubectl -n containerflow exec "$POD" -- id -u)" = "10001"
+          test "$(kubectl -n containerflow get pod "$POD" -o jsonpath='{.spec.containers[0].securityContext.readOnlyRootFilesystem}')" = "true"
+
+      - name: Run service smoke tests
+        run: bash scripts/smoke-test.sh
+
+      - name: Simulate failed release and verify rollback
+        run: |
+          kubectl -n containerflow set image deployment/containerflow-api api="containerflow-api:does-not-exist"
+          if kubectl -n containerflow rollout status deployment/containerflow-api --timeout=45s; then
+            echo "The deliberately invalid image unexpectedly rolled out." >&2
+            exit 1
+          fi
+          kubectl -n containerflow rollout undo deployment/containerflow-api
+          kubectl -n containerflow rollout status deployment/containerflow-api --timeout=180s
+          bash scripts/smoke-test.sh
+
   image-delivery:
     name: Build, scan, generate SBOM, and publish
-    needs: [test, container-integration]
+    needs: [test, container-integration, manifest-validation, kind-integration]
     runs-on: ubuntu-latest
     permissions:
       contents: read
