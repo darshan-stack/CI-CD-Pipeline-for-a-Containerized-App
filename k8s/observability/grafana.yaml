@@ -80,7 +80,7 @@ spec:
               subPath: dashboard-provider.yaml
               readOnly: true
             - name: provisioning
-              mountPath: /var/lib/grafana/dashboards/containerflow.json
+              mountPath: /etc/grafana/dashboards/containerflow.json
               subPath: dashboard.json
               readOnly: true
             - name: data
