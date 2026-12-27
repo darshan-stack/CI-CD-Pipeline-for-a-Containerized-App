@@ -27,7 +27,7 @@ Run quality checks:
 ```bash
 ruff check .
 python -m compileall -q app tests
-pytest -q
+python -m pytest -q
 ```
 
 Run the application and database:
