@@ -5,7 +5,6 @@ from __future__ import annotations
 import os
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import JSONResponse
 
 from app.database import check_database_connection
 
@@ -30,7 +29,7 @@ def liveness() -> dict[str, str]:
 
 
 @app.get("/health/ready", tags=["health"])
-def readiness() -> dict[str, str] | JSONResponse:
+def readiness() -> dict[str, str]:
     """Indicate whether the API can serve traffic requiring its database."""
     if not check_database_connection():
         raise HTTPException(
