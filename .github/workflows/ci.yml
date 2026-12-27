@@ -41,6 +41,32 @@ jobs:
       - name: Run unit tests
         run: python -m pytest -q
 
+  manifest-validation:
+    name: Render and validate Kubernetes manifests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up kubectl
+        uses: azure/setup-kubectl@v4
+        with:
+          version: v1.31.4
+
+      - name: Render Kustomize resources
+        run: kubectl kustomize k8s/base > /tmp/containerflow-rendered.yaml
+
+      - name: Install kubeconform
+        run: |
+          curl --fail --silent --show-error --location \
+            https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz \
+            --output /tmp/kubeconform.tar.gz
+          tar -xzf /tmp/kubeconform.tar.gz -C /tmp kubeconform
+          sudo install -m 0755 /tmp/kubeconform /usr/local/bin/kubeconform
+
+      - name: Validate rendered resources against Kubernetes schemas
+        run: kubeconform -strict -summary -kubernetes-version 1.31.0 /tmp/containerflow-rendered.yaml
+
   container-integration:
     name: Build and integration test containers
     needs: test
@@ -85,7 +111,7 @@ jobs:
 
   image-delivery:
     name: Build, scan, generate SBOM, and publish
-    needs: [test, container-integration]
+    needs: [test, container-integration, manifest-validation]
     runs-on: ubuntu-latest
     permissions:
       contents: read
