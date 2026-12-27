@@ -29,8 +29,8 @@ If the GHCR image is private, create an image pull secret and add imagePullSecre
 
 Deploy with an immutable image reference:
 
-    ./scripts/deploy-kind.sh ghcr.io/darshan-stack/containerflow-api:sha-<full-commit-sha>
-    ./scripts/smoke-test.sh
+    bash scripts/deploy-kind.sh ghcr.io/darshan-stack/containerflow-api:sha-<full-commit-sha>
+    bash scripts/smoke-test.sh
 
 For a local image build, run docker build -t containerflow-api:local ., then kind load docker-image containerflow-api:local --name containerflow and pass containerflow-api:local to the deployment script.
 
