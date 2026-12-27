@@ -57,6 +57,7 @@ jobs:
         run: |
           kubectl kustomize k8s/base > /tmp/containerflow-rendered.yaml
           kubectl kustomize k8s/observability > /tmp/containerflow-observability-rendered.yaml
+          kubectl kustomize k8s/production > /tmp/containerflow-production-rendered.yaml
 
       - name: Install kubeconform
         run: |
@@ -70,6 +71,13 @@ jobs:
         run: |
           kubeconform -strict -summary -kubernetes-version 1.31.0 /tmp/containerflow-rendered.yaml
           kubeconform -strict -summary -kubernetes-version 1.31.0 /tmp/containerflow-observability-rendered.yaml
+          kubeconform -strict -summary -kubernetes-version 1.31.0 /tmp/containerflow-production-rendered.yaml
+          ! grep -q "name: postgres-credentials" /tmp/containerflow-production-rendered.yaml
+          ! grep -q "name: alertmanager-webhook" /tmp/containerflow-production-rendered.yaml
+          grep -q "claimName: prometheus-data" /tmp/containerflow-production-rendered.yaml
+          grep -q "claimName: grafana-data" /tmp/containerflow-production-rendered.yaml
+          grep -q "claimName: alertmanager-data" /tmp/containerflow-production-rendered.yaml
+          grep -q "name: grafana-admin-credentials" /tmp/containerflow-production-rendered.yaml
 
   container-integration:
     name: Build and integration test containers
@@ -237,7 +245,28 @@ jobs:
           set -o pipefail
           docker push "$IMAGE_NAME:$IMAGE_TAG" | tee /tmp/containerflow-image-push.log
           DIGEST="$(docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE_NAME:$IMAGE_TAG" | sed 's/.*@//')"
-          if ! printf '%s' "$DIGEST" | grep -Eq '^sha256:[a-f0-9]{64}; then
+          if ! printf '%s' "$DIGEST" | grep -Eq '^sha256:[a-f0-9]{64}
+            echo "Could not resolve the published image digest." >&2
+            exit 1
+          fi
+          echo "IMAGE_DIGEST=$DIGEST" >> "$GITHUB_ENV"
+
+      - name: Install Cosign
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: sigstore/cosign-installer@v3.8.2
+
+      - name: Sign immutable image digest with GitHub OIDC
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: cosign sign --yes "$IMAGE_NAME@$IMAGE_DIGEST"
+
+      - name: Generate SLSA build provenance attestation
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/attest-build-provenance@v2.3.0
+        with:
+          subject-name: ${{ env.IMAGE_NAME }}
+          subject-digest: ${{ env.IMAGE_DIGEST }}
+          push-to-registry: true
+; then
             echo "Could not resolve the published image digest." >&2
             exit 1
           fi

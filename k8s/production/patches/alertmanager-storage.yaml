@@ -1,0 +1,17 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alertmanager
+  namespace: containerflow
+spec:
+  template:
+    spec:
+      containers:
+        - name: alertmanager
+          volumeMounts:
+            - name: data
+              mountPath: /alertmanager
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: alertmanager-data

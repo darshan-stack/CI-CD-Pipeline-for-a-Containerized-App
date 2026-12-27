@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: containerflow
+resources:
+  - ../base
+  - ../observability
+  - persistent-volumes.yaml
+patches:
+  - path: patches/prometheus-storage.yaml
+  - path: patches/grafana-storage.yaml
+  - path: patches/alertmanager-storage.yaml
+  - path: patches/grafana-secret.yaml
+  - path: patches/remove-demo-secrets.yaml
