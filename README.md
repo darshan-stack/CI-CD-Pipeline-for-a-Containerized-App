@@ -42,7 +42,7 @@ This repository is developed in small, testable milestones. A phase is not consi
 - **Phase 4:** release automation is merged; local execution of the new release script remains to be verified.
 - **Phase 5:** Prometheus instrumentation and Kubernetes scraping are implemented in [Phase 5](docs/phase-5-observability.md); CI and local validation are pending.
 
-See [Phase 1](docs/phase-1.md), [Phase 2](docs/phase-2-image-delivery.md), [Phase 3](docs/phase-3-kubernetes.md), and [Phase 4](docs/phase-4-safe-release.md).
+See [Phase 1](docs/phase-1.md), [Phase 2](docs/phase-2-image-delivery.md), [Phase 3](docs/phase-3-kubernetes.md), [Phase 4](docs/phase-4-safe-release.md), and [Phase 5](docs/phase-5-observability.md).
 
 ## Container image
 
