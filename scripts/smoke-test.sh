@@ -41,3 +41,6 @@ echo
 echo "Version:"
 curl --fail --silent --show-error "http://127.0.0.1:$LOCAL_PORT/version"
 echo
+echo "Prometheus metrics:"
+METRICS="$(curl --fail --silent --show-error "http://127.0.0.1:$LOCAL_PORT/metrics")"
+printf '%s\n' "$METRICS" | grep -m 1 '^# HELP containerflow_http_requests_total '
