@@ -27,7 +27,8 @@ This repository is developed in small, testable milestones. A phase is not consi
 5. **Safe release:** automated deployment verification, failure simulation, and rollback.
 6. **Observability:** Prometheus metrics, Grafana dashboards, and alert rules.
 7. **Notification routing:** Alertmanager with a Secret-backed generic webhook receiver.
-8. **Production hardening:** image signing, provenance, durable monitoring, secret management, and operational runbooks.
+8. **Supply-chain integrity:** keyless image signing and build provenance attestations.
+9. **Production hardening:** durable monitoring, secret management, policy enforcement, and operational runbooks.
 
 ## Local prerequisites
 
@@ -39,14 +40,15 @@ This repository is developed in small, testable milestones. A phase is not consi
 ## Current status
 
 - **Phase 1:** complete; application, tests, hardened image, Compose integration, and CI passed.
-- **Phase 2:** immutable GHCR image delivery, vulnerability scanning, and SPDX SBOM generation are implemented; latest main-branch publish CI is the release gate.
+- **Phase 2:** immutable GHCR image delivery, vulnerability scanning, and SPDX SBOM generation are implemented and main-branch publishing has passed.
 - **Phase 3:** complete; local Kind deployment, PostgreSQL persistence, 2/2 API replicas, smoke tests, and failed-image rollback were verified.
 - **Phase 4:** release automation is merged; local execution of the new release script remains to be verified.
 - **Phase 5:** Prometheus instrumentation and Kubernetes scraping are merged; CI validation is tracked by the merge-triggered workflow.
 - **Phase 6:** Grafana dashboard and Prometheus alert rules are merged; see [Phase 6](docs/phase-6-grafana-alerting.md).
-- **Phase 7:** Alertmanager webhook routing is implemented; configure a real webhook URL in the local Kubernetes Secret before expecting notifications; see [Phase 7](docs/phase-7-alertmanager.md).
+- **Phase 7:** Alertmanager webhook routing is merged and CI-verified; configure a real webhook URL in the Kubernetes Secret before expecting external notifications; see [Phase 7](docs/phase-7-alertmanager.md).
+- **Phase 8:** keyless Cosign image signing and SLSA build provenance are added to main-branch image delivery; see [Phase 8](docs/phase-8-image-signing-provenance.md).
 
-See [Phase 1](docs/phase-1.md), [Phase 2](docs/phase-2-image-delivery.md), [Phase 3](docs/phase-3-kubernetes.md), [Phase 4](docs/phase-4-safe-release.md), [Phase 5](docs/phase-5-observability.md), and [Phase 6](docs/phase-6-grafana-alerting.md), and [Phase 7](docs/phase-7-alertmanager.md).
+See [Phase 1](docs/phase-1.md), [Phase 2](docs/phase-2-image-delivery.md), [Phase 3](docs/phase-3-kubernetes.md), [Phase 4](docs/phase-4-safe-release.md), [Phase 5](docs/phase-5-observability.md), and [Phase 6](docs/phase-6-grafana-alerting.md), and [Phase 7](docs/phase-7-alertmanager.md), and [Phase 8](docs/phase-8-image-signing-provenance.md).
 
 ## Container image
 
