@@ -56,7 +56,7 @@ docker compose down --volumes
 ## Acceptance criteria
 
 - [ ] `ruff check .` exits successfully.
-- [ ] `pytest -q` passes all tests.
+- [ ] `python -m pytest -q` passes all tests.
 - [ ] Compose starts both services without restart loops.
 - [ ] `/health/live` returns HTTP 200.
 - [ ] `/health/ready` returns HTTP 200 only when PostgreSQL is reachable.
