@@ -135,6 +135,8 @@ spec:
               readOnly: true
             - name: data
               mountPath: /prometheus
+            - name: tmp
+              mountPath: /tmp
       volumes:
         - name: config
           configMap:
@@ -142,6 +144,9 @@ spec:
         - name: data
           emptyDir:
             sizeLimit: 1Gi
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
 ---
 apiVersion: v1
 kind: Service
