@@ -25,7 +25,7 @@ This repository is developed in small, testable milestones. A phase is not consi
 3. **Image delivery:** vulnerability scanning, SPDX SBOM, and immutable registry publishing.
 4. **Kubernetes delivery:** Kind cluster, manifests, probes, resource requests/limits, and rolling updates.
 5. **Safe release:** automated deployment verification, failure simulation, and rollback.
-6. **Production hardening:** image signing, provenance, secret management, observability, and operational runbooks.
+6. **Production hardening:** image signing, provenance, secret management, Grafana dashboards, alerting, and operational runbooks.
 
 ## Local prerequisites
 
@@ -38,9 +38,9 @@ This repository is developed in small, testable milestones. A phase is not consi
 
 - **Phase 1:** complete; application, tests, hardened image, Compose integration, and CI passed.
 - **Phase 2:** implementation is present; GHCR publishing still requires registry package authorization to be resolved.
-- **Phase 3:** complete; local Kind deployment, PostgreSQL persistence, 2/2 API replicas, smoke tests, and failed-image rollback were verified.\n- **Phase 4:** safe local release automation is being added; see [Phase 4](docs/phase-4-safe-release.md) after merge.
+- **Phase 3:** complete; local Kind deployment, PostgreSQL persistence, 2/2 API replicas, smoke tests, and failed-image rollback were verified.\n- **Phase 4:** release automation is merged; local execution of the new release script remains to be verified.\n- **Phase 5:** Prometheus instrumentation and Kubernetes scraping are implemented in [Phase 5](docs/phase-5-observability.md); CI and local validation are pending.
 
-See [Phase 1](docs/phase-1.md), [Phase 2](docs/phase-2-image-delivery.md), and [Phase 3](docs/phase-3-kubernetes.md).
+See [Phase 1](docs/phase-1.md), [Phase 2](docs/phase-2-image-delivery.md), [Phase 3](docs/phase-3-kubernetes.md), and [Phase 4](docs/phase-4-safe-release.md).
 
 ## Container image
 
