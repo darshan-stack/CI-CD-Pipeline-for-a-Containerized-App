@@ -57,6 +57,7 @@ jobs:
         run: |
           kubectl kustomize k8s/base > /tmp/containerflow-rendered.yaml
           kubectl kustomize k8s/observability > /tmp/containerflow-observability-rendered.yaml
+          kubectl kustomize k8s/production > /tmp/containerflow-production-rendered.yaml
 
       - name: Install kubeconform
         run: |
@@ -70,6 +71,13 @@ jobs:
         run: |
           kubeconform -strict -summary -kubernetes-version 1.31.0 /tmp/containerflow-rendered.yaml
           kubeconform -strict -summary -kubernetes-version 1.31.0 /tmp/containerflow-observability-rendered.yaml
+          kubeconform -strict -summary -kubernetes-version 1.31.0 /tmp/containerflow-production-rendered.yaml
+          ! grep -q "name: postgres-credentials" /tmp/containerflow-production-rendered.yaml
+          ! grep -q "name: alertmanager-webhook" /tmp/containerflow-production-rendered.yaml
+          grep -q "claimName: prometheus-data" /tmp/containerflow-production-rendered.yaml
+          grep -q "claimName: grafana-data" /tmp/containerflow-production-rendered.yaml
+          grep -q "claimName: alertmanager-data" /tmp/containerflow-production-rendered.yaml
+          grep -q "name: grafana-admin-credentials" /tmp/containerflow-production-rendered.yaml
 
   container-integration:
     name: Build and integration test containers
