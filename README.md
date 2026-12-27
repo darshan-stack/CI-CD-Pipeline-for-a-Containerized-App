@@ -38,7 +38,7 @@ This repository is developed in small, testable milestones. A phase is not consi
 
 - **Phase 1:** complete; application, tests, hardened image, Compose integration, and CI passed.
 - **Phase 2:** implementation is present; GHCR publishing still requires registry package authorization to be resolved.
-- **Phase 3:** Kubernetes manifests, strict schema validation, and CI Kind deployment/rollback checks are in draft PR #3; local developer-machine acceptance remains pending.
+- **Phase 3:** complete; local Kind deployment, PostgreSQL persistence, 2/2 API replicas, smoke tests, and failed-image rollback were verified.\n- **Phase 4:** safe local release automation is being added; see [Phase 4](docs/phase-4-safe-release.md) after merge.
 
 See [Phase 1](docs/phase-1.md), [Phase 2](docs/phase-2-image-delivery.md), and [Phase 3](docs/phase-3-kubernetes.md).
 
