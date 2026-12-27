@@ -6,3 +6,4 @@ resources:
   - prometheus-alert-rules.yaml
   - grafana-provisioning.yaml
   - grafana.yaml
+  - alertmanager.yaml
