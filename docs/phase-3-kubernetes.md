@@ -6,13 +6,17 @@ Deploy the ContainerFlow API and PostgreSQL to a local Kind cluster. This is a s
 
 ## Components
 
-- The containerflow namespace isolates project resources.
+- The `containerflow` namespace isolates project resources.
 - PostgreSQL runs as a one-replica StatefulSet with a 1 GiB PVC and ClusterIP service.
 - The API runs with two replicas behind a ClusterIP service.
 - API pods run as UID/GID 10001, disable service-account token mounting, use RuntimeDefault seccomp, drop all Linux capabilities, disallow privilege escalation, and use a read-only root filesystem.
 - Startup, liveness, and readiness probes are configured separately.
 - CPU and memory requests/limits are set on both workloads.
-- RollingUpdate uses maxUnavailable: 0.
+- RollingUpdate uses `maxUnavailable: 0`.
+
+## CI validation
+
+Every pull request and push to `main` renders `k8s/base` with kubectl's Kustomize implementation and validates the rendered Kubernetes resources with kubeconform in strict mode against Kubernetes 1.31 schemas. This catches invalid resource fields and unknown properties before image delivery.
 
 ## Local-only credentials warning
 
@@ -22,23 +26,36 @@ The PostgreSQL manifest contains a clearly marked demo password so the cluster c
 
 Create a local cluster:
 
-    kind create cluster --name containerflow
-    kubectl cluster-info --context kind-containerflow
+```bash
+kind create cluster --name containerflow
+kubectl cluster-info --context kind-containerflow
+```
 
-If the GHCR image is private, create an image pull secret and add imagePullSecrets to the API pod spec. Prefer making the package public for a portfolio demo; never commit a token.
+If the GHCR image is private, create an image pull secret and add `imagePullSecrets` to the API pod spec. Prefer making the package public for a portfolio demo; never commit a token.
 
 Deploy with an immutable image reference:
 
-    bash scripts/deploy-kind.sh ghcr.io/darshan-stack/containerflow-api:sha-<full-commit-sha>
-    bash scripts/smoke-test.sh
+```bash
+bash scripts/deploy-kind.sh ghcr.io/darshan-stack/containerflow-api:sha-<full-commit-sha>
+bash scripts/smoke-test.sh
+```
 
-For a local image build, run docker build -t containerflow-api:local ., then kind load docker-image containerflow-api:local --name containerflow and pass containerflow-api:local to the deployment script.
+For a local image build, run:
+
+```bash
+docker build -t containerflow-api:local .
+kind load docker-image containerflow-api:local --name containerflow
+bash scripts/deploy-kind.sh containerflow-api:local
+bash scripts/smoke-test.sh
+```
 
 ## Rollback
 
-    kubectl -n containerflow rollout history deployment/containerflow-api
-    kubectl -n containerflow rollout undo deployment/containerflow-api
-    kubectl -n containerflow rollout status deployment/containerflow-api
+```bash
+kubectl -n containerflow rollout history deployment/containerflow-api
+kubectl -n containerflow rollout undo deployment/containerflow-api
+kubectl -n containerflow rollout status deployment/containerflow-api
+```
 
 A rollout undo restores the prior pod template/image, but does not roll back database schema or data changes.
 
