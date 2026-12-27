@@ -16,7 +16,7 @@ Deploy the ContainerFlow API and PostgreSQL to a local Kind cluster. This is a s
 
 ## CI validation
 
-Every pull request and push to `main` renders `k8s/base` with kubectl's Kustomize implementation and validates the rendered Kubernetes resources with kubeconform in strict mode against Kubernetes 1.31 schemas. This catches invalid resource fields and unknown properties before image delivery.
+Every pull request and push to `main` renders `k8s/base` with kubectl's Kustomize implementation and validates the rendered Kubernetes resources with kubeconform in strict mode against Kubernetes 1.31 schemas. A separate CI job creates a Kind cluster, builds and loads the application image, deploys PostgreSQL and the API, checks the API's non-root/read-only-root-filesystem settings, runs endpoint smoke tests, deliberately deploys a missing image, and verifies that rollout undo restores a healthy release. The GHCR image-delivery job depends on these checks.
 
 ## Local-only credentials warning
 
